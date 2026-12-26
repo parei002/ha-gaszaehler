@@ -1,0 +1,130 @@
+{
+  "entity": {
+    "sensor": {
+      "last_reading": {
+        "default": "mdi:counter"
+      },
+      "meter_estimated": {
+        "default": "mdi:counter"
+      },
+      "days_since_reading": {
+        "default": "mdi:calendar-clock"
+      },
+      "avg_daily_kwh_30d": {
+        "default": "mdi:fire"
+      },
+      "year_forecast_kwh": {
+        "default": "mdi:chart-line"
+      },
+      "year_forecast_cost": {
+        "default": "mdi:chart-line"
+      },
+      "balance_now": {
+        "default": "mdi:scale-balance"
+      },
+      "balance_forecast": {
+        "default": "mdi:scale-balance"
+      },
+      "contract_remaining_year_kwh": {
+        "default": "mdi:gas-burner"
+      },
+      "contract_remaining_total_kwh": {
+        "default": "mdi:gas-burner"
+      },
+      "co2_year_kg": {
+        "default": "mdi:molecule-co2"
+      },
+      "hdd_month": {
+        "default": "mdi:thermometer-low"
+      },
+      "hdd_last_month": {
+        "default": "mdi:thermometer-low"
+      },
+      "kwh_per_hdd_last_month": {
+        "default": "mdi:home-thermometer"
+      },
+      "base_load_kwh_day": {
+        "default": "mdi:water-boiler"
+      },
+      "heating_kwh_per_hdd": {
+        "default": "mdi:home-thermometer"
+      },
+      "monthly_overview": {
+        "default": "mdi:table"
+      },
+      "consumption_7d_kwh": {
+        "default": "mdi:calendar-week"
+      },
+      "consumption_30d_kwh": {
+        "default": "mdi:calendar-month"
+      },
+      "consumption_last_year_month_kwh": {
+        "default": "mdi:history"
+      },
+      "forecast_next_60d_kwh": {
+        "default": "mdi:chart-line"
+      },
+      "forecast_next_60d_cost": {
+        "default": "mdi:chart-line"
+      },
+      "weather_adjusted_diff_kwh": {
+        "default": "mdi:thermometer-check"
+      },
+      "contract_used_percent_year": {
+        "default": "mdi:progress-clock"
+      },
+      "contract_used_percent_total": {
+        "default": "mdi:progress-clock"
+      },
+      "forecast_percent_of_contract": {
+        "default": "mdi:progress-helper"
+      }
+    },
+    "binary_sensor": {
+      "reading_due": {
+        "default": "mdi:calendar-alert"
+      }
+    },
+    "number": {
+      "reading_input": {
+        "default": "mdi:counter"
+      }
+    },
+    "date": {
+      "reading_date": {
+        "default": "mdi:calendar"
+      }
+    },
+    "button": {
+      "save_reading": {
+        "default": "mdi:content-save"
+      }
+    }
+  },
+  "services": {
+    "add_reading": {
+      "service": "mdi:plus-circle"
+    },
+    "delete_reading": {
+      "service": "mdi:delete"
+    },
+    "replace_meter": {
+      "service": "mdi:swap-horizontal"
+    },
+    "import_readings": {
+      "service": "mdi:file-import"
+    },
+    "set_price": {
+      "service": "mdi:currency-eur"
+    },
+    "refresh_statistics": {
+      "service": "mdi:refresh"
+    },
+    "export_data": {
+      "service": "mdi:file-delimited"
+    },
+    "send_reminder": {
+      "service": "mdi:bell-ring"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "domain": "gaszaehler",
+  "name": "Gaszähler",
+  "after_dependencies": [
+    "http",
+    "frontend"
+  ],
+  "codeowners": [
+    "@parei002"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "recorder"
+  ],
+  "documentation": "https://github.com/parei002/ha-gaszaehler",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/parei002/ha-gaszaehler/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

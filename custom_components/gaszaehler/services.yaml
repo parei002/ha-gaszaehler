@@ -1,0 +1,150 @@
+add_reading:
+  fields:
+    date:
+      required: false
+      selector:
+        date:
+    value:
+      required: true
+      example: 2176
+      selector:
+        number:
+          min: 0
+          max: 99999999
+          step: 0.001
+          mode: box
+          unit_of_measurement: m³
+    meter:
+      required: false
+      selector:
+        text:
+    estimated:
+      required: false
+      default: false
+      selector:
+        boolean:
+    note:
+      required: false
+      selector:
+        text:
+
+delete_reading:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    meter:
+      required: false
+      selector:
+        text:
+
+replace_meter:
+  fields:
+    date:
+      required: false
+      selector:
+        date:
+    old_meter_final:
+      required: true
+      example: 16255
+      selector:
+        number:
+          min: 0
+          max: 99999999
+          step: 0.001
+          mode: box
+          unit_of_measurement: m³
+    new_meter_start:
+      required: false
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 99999999
+          step: 0.001
+          mode: box
+          unit_of_measurement: m³
+    new_meter:
+      required: false
+      selector:
+        text:
+
+import_readings:
+  fields:
+    file:
+      required: false
+      example: gaszaehler_import.csv
+      selector:
+        text:
+    csv:
+      required: false
+      selector:
+        text:
+          multiline: true
+    unit:
+      required: false
+      selector:
+        select:
+          translation_key: import_unit
+          options:
+            - m3
+            - kwh
+    replace:
+      required: false
+      default: false
+      selector:
+        boolean:
+
+set_price:
+  fields:
+    valid_from:
+      required: true
+      selector:
+        date:
+    arbeitspreis:
+      required: true
+      example: 8.84
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.01
+          mode: box
+          unit_of_measurement: ct/kWh
+    grundpreis:
+      required: true
+      example: 21.9
+      selector:
+        number:
+          min: 0
+          max: 500
+          step: 0.01
+          mode: box
+          unit_of_measurement: €/Monat
+
+refresh_statistics:
+
+export_data:
+  fields:
+    data:
+      required: false
+      default: daily
+      selector:
+        select:
+          translation_key: export_data
+          options:
+            - daily
+            - readings
+    file:
+      required: false
+      example: www/gaszaehler_daily.csv
+      selector:
+        text:
+    decimal_comma:
+      required: false
+      default: true
+      selector:
+        boolean:
+
+send_reminder:

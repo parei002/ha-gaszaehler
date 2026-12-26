@@ -1,0 +1,32 @@
+# Optional: Monatsverbrauch mit Vorjahresvergleich.
+# Benötigt die Frontend-Karte "apexcharts-card" (über HACS installierbar).
+# Die Jahre unten bei Bedarf anpassen.
+type: custom:apexcharts-card
+header:
+  show: true
+  title: Gasverbrauch pro Monat (kWh), Jahresvergleich
+graph_span: 12month
+span:
+  start: year
+chart_type: line
+stroke_width: 3
+apex_config:
+  xaxis:
+    labels:
+      format: MMM
+yaxis:
+  - min: 0
+    decimals: 0
+series:
+  - entity: sensor.gaszahler_monatsubersicht
+    name: "2025"
+    data_generator: |
+      return (entity.attributes.months || [])
+        .filter(r => r.month.startsWith("2025"))
+        .map(r => [new Date(r.month.replace("2025", "2026") + "-01").getTime(), r.kwh]);
+  - entity: sensor.gaszahler_monatsubersicht
+    name: "2026"
+    data_generator: |
+      return (entity.attributes.months || [])
+        .filter(r => r.month.startsWith("2026"))
+        .map(r => [new Date(r.month + "-01").getTime(), r.kwh]);

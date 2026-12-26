@@ -1,0 +1,516 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Step 1 of 5: Type of meter",
+        "description": "Gas is usually read in m³, district heating directly in kWh. The unit cannot be changed later.",
+        "data": {
+          "name": "Name",
+          "meter_unit": "The meter shows"
+        },
+        "data_description": {
+          "name": "Display name of the device and the dashboard cards.",
+          "meter_unit": "m³: gas meter, kWh are calculated from calorific value and state number. kWh: district heating or heat meter, the values are used as they are."
+        }
+      },
+      "contract": {
+        "title": "Step 3 of 5: Contract and prices",
+        "description": "Prices, instalment and term. Record later price changes with the `gaszaehler.set_price` service so old months keep their old price.",
+        "data": {
+          "arbeitspreis": "Unit price",
+          "grundpreis": "Base price per month",
+          "prices_gross": "Prices include VAT",
+          "vat_rate": "VAT rate",
+          "abschlag": "Monthly instalment",
+          "contract_start": "Contract start",
+          "contract_end": "Contract end",
+          "annual_kwh": "Contract quantity per year",
+          "price_valid_from": "Current price valid from",
+          "prev_arbeitspreis": "Previous unit price",
+          "prev_grundpreis": "Previous base price"
+        },
+        "data_description": {
+          "arbeitspreis": "Cents per kWh.",
+          "grundpreis": "Euro per month.",
+          "prices_gross": "Off: prices are net and VAT is added.",
+          "vat_rate": "Only applied to net prices.",
+          "abschlag": "0 or empty if you do not want a credit or back-payment forecast.",
+          "contract_start": "Start of the term and the instalments.",
+          "contract_end": "Optional. Used for the remaining quantity over the whole term.",
+          "annual_kwh": "Leave empty to derive it from the instalment.",
+          "price_valid_from": "Optional. Only needed if the price changed after the contract start.",
+          "prev_arbeitspreis": "Cents per kWh before that date.",
+          "prev_grundpreis": "Euro per month before that date."
+        }
+      },
+      "weather": {
+        "title": "Step 4 of 5: Weather and heating degree days",
+        "description": "Heating degree days relate consumption to the weather.",
+        "data": {
+          "weather_source": "Weather source",
+          "temperature_entity": "Outdoor temperature sensor",
+          "heating_limit": "Heating limit",
+          "room_temperature": "Room temperature (reference)",
+          "co2_factor": "CO₂ factor",
+          "fill_gaps_open_meteo": "Fill gaps from Open-Meteo"
+        },
+        "data_description": {
+          "weather_source": "DWD: daily means of the nearest station (your location never leaves Home Assistant). Open-Meteo: the rounded location is sent.",
+          "temperature_entity": "Optional. Its long-term statistics take precedence.",
+          "co2_factor": "kg CO₂ per kWh. Natural gas: about 0.201. District heating: ask your supplier, the value differs a lot between networks.",
+          "fill_gaps_open_meteo": "If the DWD has no data for some days, Open-Meteo fills them. The location rounded to two decimals is sent. Off: your location never leaves Home Assistant."
+        }
+      },
+      "dwd_station": {
+        "title": "Step 4b: DWD weather station",
+        "description": "Nearest active station: {station}. You can enter another ID.",
+        "data": {
+          "dwd_station": "DWD station ID"
+        },
+        "data_description": {
+          "dwd_station": "Five digits, e.g. 01078. Leave empty to pick the nearest active station automatically."
+        }
+      },
+      "reminder": {
+        "title": "Step 5 of 5: Reminder",
+        "description": "Optional: a push message in which you can type the reading directly.",
+        "data": {
+          "reminder_days": "Remind after (days)",
+          "notify_service": "Phone for push reminder",
+          "reminder_time": "Reminder time",
+          "notify_confirm": "Send confirmation"
+        },
+        "data_description": {
+          "reminder_days": "Days since the last reading.",
+          "notify_service": "Companion app service, e.g. notify.mobile_app_pixel. The push contains a text field for the reading. Empty: no push reminder.",
+          "reminder_time": "Checked once a day.",
+          "notify_confirm": "Feedback after entering a reading by push."
+        }
+      },
+      "meter": {
+        "title": "Step 2 of 5: Meter and history",
+        "description": "For m³ the factors are on your gas bill. For kWh they are not needed. You can paste old readings now (unit: {unit}). {error}",
+        "data": {
+          "brennwert": "Calorific value",
+          "zustandszahl": "Z factor",
+          "meter": "Name of the current meter",
+          "initial_csv": "Previous readings (optional)"
+        },
+        "data_description": {
+          "brennwert": "kWh per m³ (Hs), printed on the gas bill, usually 10 to 12.",
+          "zustandszahl": "Printed on the bill, usually 0.95 to 1.0. Calorific value times Z factor gives kWh per m³.",
+          "meter": "Just a label. Used to recognise meter replacements.",
+          "initial_csv": "Paste as CSV: one line per reading, e.g. 2024-12-31;12345.6 (date;value in the unit of the meter). Can be done later with the service gaszaehler.import_readings."
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "The contract end must not be before the start.",
+      "invalid_date": "Invalid date.",
+      "invalid_csv": "The readings could not be read: {error}",
+      "previous_price_missing": "Please also enter the previous unit price.",
+      "unknown_notify": "This notify service does not exist.",
+      "invalid_station": "The station ID has up to five digits."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one meter can be set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Meter settings",
+        "menu_options": {
+          "settings": "Meter, instalment and contract",
+          "weather": "Weather and heating degree days",
+          "reminder": "Reminder and push"
+        }
+      },
+      "settings": {
+        "title": "Meter, instalment and contract",
+        "description": "Change prices with the `gaszaehler.set_price` service.",
+        "data": {
+          "brennwert": "Calorific value",
+          "zustandszahl": "Z factor",
+          "abschlag": "Monthly instalment",
+          "abschlag_day": "Instalment due day",
+          "contract_start": "Contract start",
+          "contract_end": "Contract end",
+          "annual_kwh": "Contract quantity per year",
+          "use_estimated": "Use estimated readings"
+        },
+        "data_description": {
+          "brennwert": "kWh per m³ (Hs), printed on the gas bill, usually 10 to 12.",
+          "zustandszahl": "Printed on the bill, usually 0.95 to 1.0. Calorific value times Z factor gives kWh per m³.",
+          "abschlag": "0 or empty if you do not want a credit or back-payment forecast.",
+          "contract_start": "Start of the term and the instalments.",
+          "contract_end": "Optional. Used for the remaining quantity over the whole term.",
+          "annual_kwh": "Leave empty to derive it from the instalment."
+        }
+      },
+      "weather": {
+        "title": "Weather and heating degree days",
+        "data": {
+          "weather_source": "Weather source",
+          "temperature_entity": "Outdoor temperature sensor",
+          "dwd_station": "DWD station ID",
+          "heating_limit": "Heating limit",
+          "room_temperature": "Room temperature (reference)",
+          "co2_factor": "CO₂ factor",
+          "fill_gaps_open_meteo": "Fill gaps from Open-Meteo"
+        },
+        "data_description": {
+          "weather_source": "DWD: daily means of the nearest station (your location never leaves Home Assistant). Open-Meteo: the rounded location is sent.",
+          "temperature_entity": "Optional. Its long-term statistics take precedence.",
+          "dwd_station": "Five digits, e.g. 01078. Leave empty to pick the nearest active station automatically.",
+          "co2_factor": "kg CO₂ per kWh natural gas, guide value 0.201.",
+          "fill_gaps_open_meteo": "If the DWD has no data for some days, Open-Meteo fills them. The location rounded to two decimals is sent. Off: your location never leaves Home Assistant."
+        }
+      },
+      "reminder": {
+        "title": "Reminder and push",
+        "data": {
+          "reminder_days": "Remind after (days)",
+          "notify_service": "Phone for push reminder",
+          "reminder_time": "Reminder time",
+          "notify_confirm": "Send confirmation"
+        },
+        "data_description": {
+          "reminder_days": "Days since the last reading.",
+          "notify_service": "Companion app service, e.g. notify.mobile_app_pixel. The push contains a text field for the reading. Empty: no push reminder.",
+          "reminder_time": "Checked once a day.",
+          "notify_confirm": "Feedback after entering a reading by push."
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "The contract end must not be before the start.",
+      "invalid_date": "Invalid date.",
+      "invalid_csv": "The readings could not be read: {error}",
+      "previous_price_missing": "Please also enter the previous unit price.",
+      "unknown_notify": "This notify service does not exist.",
+      "invalid_station": "The station ID has up to five digits."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_reading": {
+        "name": "Last reading"
+      },
+      "meter_estimated": {
+        "name": "Estimated meter reading"
+      },
+      "days_since_reading": {
+        "name": "Days since last reading"
+      },
+      "consumption_month_m3": {
+        "name": "Consumption this month (m³)"
+      },
+      "consumption_month_kwh": {
+        "name": "Consumption this month"
+      },
+      "consumption_last_month_m3": {
+        "name": "Consumption last month (m³)"
+      },
+      "consumption_last_month_kwh": {
+        "name": "Consumption last month"
+      },
+      "consumption_year_m3": {
+        "name": "Consumption this year (m³)"
+      },
+      "consumption_year_kwh": {
+        "name": "Consumption this year"
+      },
+      "consumption_last_year_kwh": {
+        "name": "Consumption last year"
+      },
+      "avg_daily_kwh_30d": {
+        "name": "Average per day (30 days)"
+      },
+      "cost_month": {
+        "name": "Cost this month"
+      },
+      "cost_last_month": {
+        "name": "Cost last month"
+      },
+      "cost_year": {
+        "name": "Cost this year"
+      },
+      "year_forecast_kwh": {
+        "name": "Forecast consumption this year"
+      },
+      "year_forecast_cost": {
+        "name": "Forecast cost this year"
+      },
+      "balance_now": {
+        "name": "Instalments minus cost so far"
+      },
+      "balance_forecast": {
+        "name": "Forecast credit or back payment"
+      },
+      "contract_remaining_year_kwh": {
+        "name": "Remaining contract quantity this year"
+      },
+      "contract_remaining_total_kwh": {
+        "name": "Remaining contract quantity (whole term)"
+      },
+      "co2_year_kg": {
+        "name": "CO₂ this year"
+      },
+      "hdd_month": {
+        "name": "Heating degree days this month"
+      },
+      "hdd_last_month": {
+        "name": "Heating degree days last month"
+      },
+      "kwh_per_hdd_last_month": {
+        "name": "kWh per heating degree day (last month)"
+      },
+      "base_load_kwh_day": {
+        "name": "Base load (weather independent)"
+      },
+      "heating_kwh_per_hdd": {
+        "name": "Heating demand per heating degree day"
+      },
+      "monthly_overview": {
+        "name": "Monthly overview"
+      },
+      "consumption_7d_kwh": {
+        "name": "Consumption last 7 days"
+      },
+      "consumption_30d_kwh": {
+        "name": "Consumption last 30 days"
+      },
+      "consumption_last_year_month_kwh": {
+        "name": "Consumption same month last year"
+      },
+      "forecast_next_60d_kwh": {
+        "name": "Forecast next 60 days"
+      },
+      "forecast_next_60d_cost": {
+        "name": "Cost next 60 days (forecast)"
+      },
+      "weather_adjusted_diff_kwh": {
+        "name": "Weather-adjusted deviation"
+      },
+      "contract_used_percent_year": {
+        "name": "Contract quantity used this year"
+      },
+      "contract_used_percent_total": {
+        "name": "Contract quantity used over term"
+      },
+      "forecast_percent_of_contract": {
+        "name": "Year forecast vs contract quantity"
+      }
+    },
+    "binary_sensor": {
+      "reading_due": {
+        "name": "Reading due"
+      }
+    },
+    "number": {
+      "reading_input": {
+        "name": "New reading"
+      }
+    },
+    "date": {
+      "reading_date": {
+        "name": "Reading date"
+      }
+    },
+    "button": {
+      "save_reading": {
+        "name": "Save reading"
+      }
+    }
+  },
+  "selector": {
+    "import_unit": {
+      "options": {
+        "m3": "m³",
+        "kwh": "kWh"
+      }
+    },
+    "weather_source": {
+      "options": {
+        "dwd": "DWD (German weather service)",
+        "open_meteo": "Open-Meteo",
+        "none": "None"
+      }
+    },
+    "export_data": {
+      "options": {
+        "daily": "Daily values with weather and costs",
+        "readings": "Readings"
+      }
+    },
+    "meter_unit": {
+      "options": {
+        "m3": "Cubic metres (m³), gas",
+        "kwh": "Kilowatt hours (kWh), district heating"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_reading": {
+      "message": "Invalid reading: {error}"
+    },
+    "future_date": {
+      "message": "The date must not be in the future."
+    },
+    "reading_not_found": {
+      "message": "No reading found on {date}."
+    },
+    "same_meter": {
+      "message": "The new meter needs a different name than the current one."
+    },
+    "no_value": {
+      "message": "Enter a meter reading greater than 0 first."
+    },
+    "not_loaded": {
+      "message": "The Gaszähler integration is not set up."
+    },
+    "path_not_allowed": {
+      "message": "Access to {path} is not allowed. Put the file into your Home Assistant configuration folder."
+    },
+    "file_unreadable": {
+      "message": "Could not read {path}: {error}"
+    },
+    "no_import_source": {
+      "message": "Provide either a file or CSV text."
+    },
+    "no_notify": {
+      "message": "No notify service is configured."
+    }
+  },
+  "services": {
+    "add_reading": {
+      "name": "Add reading",
+      "description": "Saves a meter reading. A reading of the same day and meter is replaced.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "Date of the reading. Defaults to today."
+        },
+        "value": {
+          "name": "Meter reading",
+          "description": "Value shown on the meter in m³."
+        },
+        "meter": {
+          "name": "Meter",
+          "description": "Meter label. Defaults to the current meter."
+        },
+        "estimated": {
+          "name": "Estimated",
+          "description": "Mark the reading as an estimate by the supplier."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional note."
+        }
+      }
+    },
+    "delete_reading": {
+      "name": "Delete reading",
+      "description": "Deletes the reading of a day.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "Date of the reading."
+        },
+        "meter": {
+          "name": "Meter",
+          "description": "Only delete the reading of this meter."
+        }
+      }
+    },
+    "replace_meter": {
+      "name": "Replace meter",
+      "description": "Records a meter replacement. The consumption stays continuous.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "Date of the replacement. Defaults to today."
+        },
+        "old_meter_final": {
+          "name": "Final reading old meter",
+          "description": "Last value of the old meter in m³."
+        },
+        "new_meter_start": {
+          "name": "Start reading new meter",
+          "description": "First value of the new meter in m³."
+        },
+        "new_meter": {
+          "name": "Name of new meter",
+          "description": "Label of the new meter."
+        }
+      }
+    },
+    "import_readings": {
+      "name": "Import readings",
+      "description": "Imports readings from a CSV file or text. Columns: datum;stand;zaehler;geschaetzt;hinweis (only the first two are required).",
+      "fields": {
+        "file": {
+          "name": "File",
+          "description": "Path relative to the configuration folder."
+        },
+        "csv": {
+          "name": "CSV text",
+          "description": "Alternative to a file."
+        },
+        "unit": {
+          "name": "Unit",
+          "description": "Unit of the values in the file. Empty: unit of the meter."
+        },
+        "replace": {
+          "name": "Replace existing",
+          "description": "Delete all existing readings first."
+        }
+      }
+    },
+    "set_price": {
+      "name": "Set price",
+      "description": "Adds a price valid from a date. Earlier months keep their old price.",
+      "fields": {
+        "valid_from": {
+          "name": "Valid from",
+          "description": "First day of the new price."
+        },
+        "arbeitspreis": {
+          "name": "Unit price",
+          "description": "Gross price in ct per kWh."
+        },
+        "grundpreis": {
+          "name": "Base price",
+          "description": "Gross base price in € per month."
+        }
+      }
+    },
+    "refresh_statistics": {
+      "name": "Refresh statistics",
+      "description": "Recalculates everything and rewrites the long-term statistics for the Energy dashboard."
+    },
+    "export_data": {
+      "name": "Export data",
+      "description": "Writes readings or daily values (consumption, temperature, heating degree days, cost) as CSV, e.g. for Excel.",
+      "fields": {
+        "data": {
+          "name": "Data",
+          "description": "What to export."
+        },
+        "file": {
+          "name": "File",
+          "description": "Path relative to the config folder, default www/gaszaehler_daily.csv."
+        },
+        "decimal_comma": {
+          "name": "Decimal comma",
+          "description": "Numbers with comma instead of dot, semicolon separator."
+        }
+      }
+    },
+    "send_reminder": {
+      "name": "Send reading reminder",
+      "description": "Sends the push reminder with the input field now."
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# Beispiel: Karte plus Verlauf. Die Karte findet ihre Entitäten selbst.
+type: vertical-stack
+cards:
+  - type: custom:gaszaehler-card
+    title: Gas
+  - type: statistics-graph
+    title: Gasverbrauch pro Tag (kWh)
+    chart_type: bar
+    period: day
+    days_to_show: 60
+    stat_types:
+      - change
+    entities:
+      - gaszaehler:gas_verbrauch_kwh
+  - type: statistics-graph
+    title: Gaskosten pro Monat
+    chart_type: bar
+    period: month
+    days_to_show: 365
+    stat_types:
+      - change
+    entities:
+      - gaszaehler:gas_kosten

@@ -1,0 +1,516 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Schritt 1 von 5: Art des Zählers",
+        "description": "Gas wird meist in m³ abgelesen, Fernwärme direkt in kWh. Die Einheit lässt sich später nicht mehr ändern.",
+        "data": {
+          "name": "Name",
+          "meter_unit": "Der Zähler zeigt"
+        },
+        "data_description": {
+          "name": "Anzeigename des Geräts und der Dashboard-Karten.",
+          "meter_unit": "m³: Gaszähler, die kWh werden über Brennwert und Zustandszahl berechnet. kWh: Fernwärme oder Wärmemengenzähler, die Werte werden direkt verwendet."
+        }
+      },
+      "contract": {
+        "title": "Schritt 3 von 5: Vertrag und Preise",
+        "description": "Preise, Abschlag und Laufzeit. Spätere Preisänderungen trägst du mit dem Dienst `gaszaehler.set_price` ein, damit alte Monate ihren alten Preis behalten.",
+        "data": {
+          "arbeitspreis": "Arbeitspreis",
+          "grundpreis": "Grundpreis pro Monat",
+          "prices_gross": "Preise sind Bruttopreise",
+          "vat_rate": "MwSt.-Satz",
+          "abschlag": "Monatlicher Abschlag",
+          "contract_start": "Vertragsbeginn",
+          "contract_end": "Vertragsende",
+          "annual_kwh": "Vertragsmenge pro Jahr",
+          "price_valid_from": "Aktueller Preis gültig ab",
+          "prev_arbeitspreis": "Vorheriger Arbeitspreis",
+          "prev_grundpreis": "Vorheriger Grundpreis"
+        },
+        "data_description": {
+          "arbeitspreis": "Cent pro kWh.",
+          "grundpreis": "Euro pro Monat.",
+          "prices_gross": "Aus: die Preise sind netto, die MwSt. wird aufgeschlagen.",
+          "vat_rate": "Wird nur bei Nettopreisen angewendet.",
+          "abschlag": "0 oder leer, wenn du keine Prognose für Guthaben oder Nachzahlung möchtest.",
+          "contract_start": "Beginn der Laufzeit und der Abschläge.",
+          "contract_end": "Optional. Für die offene Menge über die gesamte Laufzeit.",
+          "annual_kwh": "Leer lassen: dann wird sie aus dem Abschlag abgeleitet.",
+          "price_valid_from": "Optional. Nur nötig, wenn sich der Preis nach Vertragsbeginn geändert hat.",
+          "prev_arbeitspreis": "Cent pro kWh vor dem Stichtag.",
+          "prev_grundpreis": "Euro pro Monat vor dem Stichtag."
+        }
+      },
+      "weather": {
+        "title": "Schritt 4 von 5: Wetter und Heizgradtage",
+        "description": "Heizgradtage setzen den Verbrauch ins Verhältnis zum Wetter.",
+        "data": {
+          "weather_source": "Wetterquelle",
+          "temperature_entity": "Außentemperatur-Sensor",
+          "heating_limit": "Heizgrenze",
+          "room_temperature": "Raumtemperatur (Bezug)",
+          "co2_factor": "CO₂-Faktor",
+          "fill_gaps_open_meteo": "Lücken mit Open-Meteo füllen"
+        },
+        "data_description": {
+          "weather_source": "DWD: Tagesmittel der nächsten Wetterstation (kein Standort verlässt Home Assistant). Open-Meteo: Standort wird gerundet übertragen.",
+          "temperature_entity": "Optional. Dessen Langzeitstatistik hat Vorrang.",
+          "co2_factor": "kg CO₂ pro kWh. Erdgas: Richtwert 0,201. Fernwärme: bei deinem Versorger erfragen, der Wert ist je nach Netz sehr verschieden.",
+          "fill_gaps_open_meteo": "Fehlen beim DWD Tage, werden sie von Open-Meteo ergänzt. Dabei wird der auf zwei Nachkommastellen gerundete Standort übertragen. Aus: kein Standort verlässt Home Assistant."
+        }
+      },
+      "dwd_station": {
+        "title": "Schritt 4b: DWD-Wetterstation",
+        "description": "Nächste aktive Station: {station}. Du kannst eine andere ID eintragen.",
+        "data": {
+          "dwd_station": "DWD-Stations-ID"
+        },
+        "data_description": {
+          "dwd_station": "Fünfstellig, z. B. 01078. Leer lassen: die nächste aktive Station wird automatisch gewählt."
+        }
+      },
+      "reminder": {
+        "title": "Schritt 5 von 5: Erinnerung",
+        "description": "Optional: eine Push-Nachricht, in der du den Zählerstand direkt eintippst.",
+        "data": {
+          "reminder_days": "Erinnerung nach (Tage)",
+          "notify_service": "Handy für Push-Erinnerung",
+          "reminder_time": "Uhrzeit der Erinnerung",
+          "notify_confirm": "Bestätigung senden"
+        },
+        "data_description": {
+          "reminder_days": "Anzahl Tage seit der letzten Ablesung.",
+          "notify_service": "Companion-App-Dienst, z. B. notify.mobile_app_pixel. Die Push-Nachricht enthält ein Eingabefeld für den Zählerstand. Leer: keine Push-Erinnerung.",
+          "reminder_time": "Die Prüfung läuft einmal täglich.",
+          "notify_confirm": "Rückmeldung nach der Eingabe per Push."
+        }
+      },
+      "meter": {
+        "title": "Schritt 2 von 5: Zähler und Historie",
+        "description": "Bei m³ stehen die Faktoren auf deiner Gasrechnung. Bei kWh entfallen sie. Alte Ablesungen kannst du gleich einfügen (Einheit: {unit}). {error}",
+        "data": {
+          "brennwert": "Brennwert",
+          "zustandszahl": "Zustandszahl",
+          "meter": "Name des aktuellen Zählers",
+          "initial_csv": "Bisherige Ablesungen (optional)"
+        },
+        "data_description": {
+          "brennwert": "kWh pro m³ (Brennwert Hs), steht auf der Gasrechnung, meist 10 bis 12.",
+          "zustandszahl": "Steht auf der Gasrechnung, meist 0,95 bis 1,0. Brennwert mal Zustandszahl ergibt die kWh pro m³.",
+          "meter": "Nur eine Bezeichnung. Dient zum Erkennen von Zählertauschen.",
+          "initial_csv": "Einfügen als CSV: eine Zeile je Ablesung, z. B. 31.12.2024;12345,6 (Datum;Stand in der Einheit des Zählers). Kann später mit dem Dienst gaszaehler.import_readings nachgeholt werden."
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "Das Vertragsende darf nicht vor dem Beginn liegen.",
+      "invalid_date": "Ungültiges Datum.",
+      "invalid_csv": "Die Ablesungen konnten nicht gelesen werden: {error}",
+      "previous_price_missing": "Bitte auch den vorherigen Arbeitspreis angeben.",
+      "unknown_notify": "Diesen Benachrichtigungsdienst gibt es nicht.",
+      "invalid_station": "Die Stations-ID besteht aus bis zu fünf Ziffern."
+    },
+    "abort": {
+      "single_instance_allowed": "Es kann nur ein Zähler eingerichtet werden."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "menu_options": {
+          "settings": "Zähler, Abschlag und Vertrag",
+          "weather": "Wetter und Heizgradtage",
+          "reminder": "Erinnerung und Push"
+        }
+      },
+      "settings": {
+        "title": "Zähler, Abschlag und Vertrag",
+        "description": "Preise änderst du mit dem Dienst `gaszaehler.set_price`.",
+        "data": {
+          "brennwert": "Brennwert",
+          "zustandszahl": "Zustandszahl",
+          "abschlag": "Monatlicher Abschlag",
+          "abschlag_day": "Fälligkeitstag des Abschlags",
+          "contract_start": "Vertragsbeginn",
+          "contract_end": "Vertragsende",
+          "annual_kwh": "Vertragsmenge pro Jahr",
+          "use_estimated": "Geschätzte Ablesungen verwenden"
+        },
+        "data_description": {
+          "brennwert": "kWh pro m³ (Brennwert Hs), steht auf der Gasrechnung, meist 10 bis 12.",
+          "zustandszahl": "Steht auf der Gasrechnung, meist 0,95 bis 1,0. Brennwert mal Zustandszahl ergibt die kWh pro m³.",
+          "abschlag": "0 oder leer, wenn du keine Prognose für Guthaben oder Nachzahlung möchtest.",
+          "contract_start": "Beginn der Laufzeit und der Abschläge.",
+          "contract_end": "Optional. Für die offene Menge über die gesamte Laufzeit.",
+          "annual_kwh": "Leer lassen: dann wird sie aus dem Abschlag abgeleitet."
+        }
+      },
+      "weather": {
+        "title": "Wetter und Heizgradtage",
+        "data": {
+          "weather_source": "Wetterquelle",
+          "temperature_entity": "Außentemperatur-Sensor",
+          "dwd_station": "DWD-Stations-ID",
+          "heating_limit": "Heizgrenze",
+          "room_temperature": "Raumtemperatur (Bezug)",
+          "co2_factor": "CO₂-Faktor",
+          "fill_gaps_open_meteo": "Lücken mit Open-Meteo füllen"
+        },
+        "data_description": {
+          "weather_source": "DWD: Tagesmittel der nächsten Wetterstation (kein Standort verlässt Home Assistant). Open-Meteo: Standort wird gerundet übertragen.",
+          "temperature_entity": "Optional. Dessen Langzeitstatistik hat Vorrang.",
+          "dwd_station": "Fünfstellig, z. B. 01078. Leer lassen: die nächste aktive Station wird automatisch gewählt.",
+          "co2_factor": "kg CO₂ pro kWh Erdgas, Richtwert 0,201.",
+          "fill_gaps_open_meteo": "Fehlen beim DWD Tage, werden sie von Open-Meteo ergänzt. Dabei wird der auf zwei Nachkommastellen gerundete Standort übertragen. Aus: kein Standort verlässt Home Assistant."
+        }
+      },
+      "reminder": {
+        "title": "Erinnerung und Push",
+        "data": {
+          "reminder_days": "Erinnerung nach (Tage)",
+          "notify_service": "Handy für Push-Erinnerung",
+          "reminder_time": "Uhrzeit der Erinnerung",
+          "notify_confirm": "Bestätigung senden"
+        },
+        "data_description": {
+          "reminder_days": "Anzahl Tage seit der letzten Ablesung.",
+          "notify_service": "Companion-App-Dienst, z. B. notify.mobile_app_pixel. Die Push-Nachricht enthält ein Eingabefeld für den Zählerstand. Leer: keine Push-Erinnerung.",
+          "reminder_time": "Die Prüfung läuft einmal täglich.",
+          "notify_confirm": "Rückmeldung nach der Eingabe per Push."
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "Das Vertragsende darf nicht vor dem Beginn liegen.",
+      "invalid_date": "Ungültiges Datum.",
+      "invalid_csv": "Die Ablesungen konnten nicht gelesen werden: {error}",
+      "previous_price_missing": "Bitte auch den vorherigen Arbeitspreis angeben.",
+      "unknown_notify": "Diesen Benachrichtigungsdienst gibt es nicht.",
+      "invalid_station": "Die Stations-ID besteht aus bis zu fünf Ziffern."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_reading": {
+        "name": "Letzte Ablesung"
+      },
+      "meter_estimated": {
+        "name": "Zählerstand (geschätzt)"
+      },
+      "days_since_reading": {
+        "name": "Tage seit letzter Ablesung"
+      },
+      "consumption_month_m3": {
+        "name": "Verbrauch aktueller Monat (m³)"
+      },
+      "consumption_month_kwh": {
+        "name": "Verbrauch aktueller Monat"
+      },
+      "consumption_last_month_m3": {
+        "name": "Verbrauch letzter Monat (m³)"
+      },
+      "consumption_last_month_kwh": {
+        "name": "Verbrauch letzter Monat"
+      },
+      "consumption_year_m3": {
+        "name": "Verbrauch aktuelles Jahr (m³)"
+      },
+      "consumption_year_kwh": {
+        "name": "Verbrauch aktuelles Jahr"
+      },
+      "consumption_last_year_kwh": {
+        "name": "Verbrauch Vorjahr"
+      },
+      "avg_daily_kwh_30d": {
+        "name": "Durchschnitt pro Tag (30 Tage)"
+      },
+      "cost_month": {
+        "name": "Kosten aktueller Monat"
+      },
+      "cost_last_month": {
+        "name": "Kosten letzter Monat"
+      },
+      "cost_year": {
+        "name": "Kosten aktuelles Jahr"
+      },
+      "year_forecast_kwh": {
+        "name": "Prognose Jahresverbrauch"
+      },
+      "year_forecast_cost": {
+        "name": "Prognose Jahreskosten"
+      },
+      "balance_now": {
+        "name": "Abschläge abzüglich Kosten (bisher)"
+      },
+      "balance_forecast": {
+        "name": "Prognose Guthaben oder Nachzahlung"
+      },
+      "contract_remaining_year_kwh": {
+        "name": "Offene Menge laut Vertrag (Jahr)"
+      },
+      "contract_remaining_total_kwh": {
+        "name": "Offene Menge laut Vertrag (Laufzeit)"
+      },
+      "co2_year_kg": {
+        "name": "CO₂ aktuelles Jahr"
+      },
+      "hdd_month": {
+        "name": "Heizgradtage aktueller Monat"
+      },
+      "hdd_last_month": {
+        "name": "Heizgradtage letzter Monat"
+      },
+      "kwh_per_hdd_last_month": {
+        "name": "kWh pro Heizgradtag (letzter Monat)"
+      },
+      "base_load_kwh_day": {
+        "name": "Grundlast (wetterunabhängig)"
+      },
+      "heating_kwh_per_hdd": {
+        "name": "Heizbedarf pro Heizgradtag"
+      },
+      "monthly_overview": {
+        "name": "Monatsübersicht"
+      },
+      "consumption_7d_kwh": {
+        "name": "Verbrauch letzte 7 Tage"
+      },
+      "consumption_30d_kwh": {
+        "name": "Verbrauch letzte 30 Tage"
+      },
+      "consumption_last_year_month_kwh": {
+        "name": "Verbrauch gleicher Monat Vorjahr"
+      },
+      "forecast_next_60d_kwh": {
+        "name": "Prognose nächste 60 Tage"
+      },
+      "forecast_next_60d_cost": {
+        "name": "Kosten nächste 60 Tage (Prognose)"
+      },
+      "weather_adjusted_diff_kwh": {
+        "name": "Abweichung witterungsbereinigt"
+      },
+      "contract_used_percent_year": {
+        "name": "Vertragsmenge Jahr verbraucht"
+      },
+      "contract_used_percent_total": {
+        "name": "Vertragsmenge Laufzeit verbraucht"
+      },
+      "forecast_percent_of_contract": {
+        "name": "Jahresprognose zur Vertragsmenge"
+      }
+    },
+    "binary_sensor": {
+      "reading_due": {
+        "name": "Ablesung fällig"
+      }
+    },
+    "number": {
+      "reading_input": {
+        "name": "Neuer Zählerstand"
+      }
+    },
+    "date": {
+      "reading_date": {
+        "name": "Ablesedatum"
+      }
+    },
+    "button": {
+      "save_reading": {
+        "name": "Ablesung speichern"
+      }
+    }
+  },
+  "selector": {
+    "import_unit": {
+      "options": {
+        "m3": "m³",
+        "kwh": "kWh"
+      }
+    },
+    "weather_source": {
+      "options": {
+        "dwd": "DWD (Deutscher Wetterdienst)",
+        "open_meteo": "Open-Meteo",
+        "none": "Keine"
+      }
+    },
+    "export_data": {
+      "options": {
+        "daily": "Tageswerte mit Wetter und Kosten",
+        "readings": "Ablesungen"
+      }
+    },
+    "meter_unit": {
+      "options": {
+        "m3": "Kubikmeter (m³), Gas",
+        "kwh": "Kilowattstunden (kWh), Fernwärme"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_reading": {
+      "message": "Ungültige Ablesung: {error}"
+    },
+    "future_date": {
+      "message": "Das Datum darf nicht in der Zukunft liegen."
+    },
+    "reading_not_found": {
+      "message": "Am {date} gibt es keine Ablesung."
+    },
+    "same_meter": {
+      "message": "Der neue Zähler braucht einen anderen Namen als der aktuelle."
+    },
+    "no_value": {
+      "message": "Gib zuerst einen Zählerstand größer 0 ein."
+    },
+    "not_loaded": {
+      "message": "Die Integration Gaszähler ist nicht eingerichtet."
+    },
+    "path_not_allowed": {
+      "message": "Zugriff auf {path} ist nicht erlaubt. Lege die Datei in den Konfigurationsordner von Home Assistant."
+    },
+    "file_unreadable": {
+      "message": "{path} konnte nicht gelesen werden: {error}"
+    },
+    "no_import_source": {
+      "message": "Gib entweder eine Datei oder CSV-Text an."
+    },
+    "no_notify": {
+      "message": "Es ist kein Benachrichtigungsdienst eingerichtet."
+    }
+  },
+  "services": {
+    "add_reading": {
+      "name": "Ablesung hinzufügen",
+      "description": "Speichert einen Zählerstand. Eine Ablesung desselben Tages und Zählers wird ersetzt.",
+      "fields": {
+        "date": {
+          "name": "Datum",
+          "description": "Datum der Ablesung. Standard ist heute."
+        },
+        "value": {
+          "name": "Zählerstand",
+          "description": "Am Zähler angezeigter Wert in m³."
+        },
+        "meter": {
+          "name": "Zähler",
+          "description": "Bezeichnung des Zählers. Standard ist der aktuelle Zähler."
+        },
+        "estimated": {
+          "name": "Geschätzt",
+          "description": "Als Schätzung des Versorgers markieren."
+        },
+        "note": {
+          "name": "Hinweis",
+          "description": "Optionale Notiz."
+        }
+      }
+    },
+    "delete_reading": {
+      "name": "Ablesung löschen",
+      "description": "Löscht die Ablesung eines Tages.",
+      "fields": {
+        "date": {
+          "name": "Datum",
+          "description": "Datum der Ablesung."
+        },
+        "meter": {
+          "name": "Zähler",
+          "description": "Nur die Ablesung dieses Zählers löschen."
+        }
+      }
+    },
+    "replace_meter": {
+      "name": "Zähler tauschen",
+      "description": "Erfasst einen Zählertausch. Der Verbrauch bleibt durchgehend.",
+      "fields": {
+        "date": {
+          "name": "Datum",
+          "description": "Datum des Tauschs. Standard ist heute."
+        },
+        "old_meter_final": {
+          "name": "Endstand alter Zähler",
+          "description": "Letzter Wert des alten Zählers in m³."
+        },
+        "new_meter_start": {
+          "name": "Anfangsstand neuer Zähler",
+          "description": "Erster Wert des neuen Zählers in m³."
+        },
+        "new_meter": {
+          "name": "Name neuer Zähler",
+          "description": "Bezeichnung des neuen Zählers."
+        }
+      }
+    },
+    "import_readings": {
+      "name": "Ablesungen importieren",
+      "description": "Importiert Ablesungen aus einer CSV-Datei oder aus Text. Spalten: datum;stand;zaehler;geschaetzt;hinweis (nur die ersten beiden sind Pflicht).",
+      "fields": {
+        "file": {
+          "name": "Datei",
+          "description": "Pfad relativ zum Konfigurationsordner."
+        },
+        "csv": {
+          "name": "CSV-Text",
+          "description": "Alternative zur Datei."
+        },
+        "unit": {
+          "name": "Einheit",
+          "description": "Einheit der Werte in der Datei. Leer: Einheit des Zählers."
+        },
+        "replace": {
+          "name": "Vorhandene ersetzen",
+          "description": "Zuerst alle vorhandenen Ablesungen löschen."
+        }
+      }
+    },
+    "set_price": {
+      "name": "Preis festlegen",
+      "description": "Fügt einen ab einem Datum gültigen Preis hinzu. Frühere Monate behalten ihren alten Preis.",
+      "fields": {
+        "valid_from": {
+          "name": "Gültig ab",
+          "description": "Erster Tag des neuen Preises."
+        },
+        "arbeitspreis": {
+          "name": "Arbeitspreis",
+          "description": "Bruttopreis in ct pro kWh."
+        },
+        "grundpreis": {
+          "name": "Grundpreis",
+          "description": "Brutto-Grundpreis in € pro Monat."
+        }
+      }
+    },
+    "refresh_statistics": {
+      "name": "Statistiken aktualisieren",
+      "description": "Berechnet alles neu und schreibt die Langzeitstatistiken für das Energie-Dashboard erneut."
+    },
+    "export_data": {
+      "name": "Daten exportieren",
+      "description": "Schreibt Ablesungen oder Tageswerte (Verbrauch, Temperatur, Heizgradtage, Kosten) als CSV, z. B. für Excel oder XLSTAT.",
+      "fields": {
+        "data": {
+          "name": "Daten",
+          "description": "Was exportiert wird."
+        },
+        "file": {
+          "name": "Datei",
+          "description": "Pfad relativ zum Konfigurationsordner, Standard www/gaszaehler_daily.csv."
+        },
+        "decimal_comma": {
+          "name": "Dezimalkomma",
+          "description": "Zahlen mit Komma statt Punkt, Trennzeichen Semikolon."
+        }
+      }
+    },
+    "send_reminder": {
+      "name": "Ablese-Erinnerung senden",
+      "description": "Sendet sofort die Push-Erinnerung mit Eingabefeld."
+    }
+  }
+}
